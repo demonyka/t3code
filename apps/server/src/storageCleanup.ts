@@ -1183,7 +1183,7 @@ const make = Effect.gen(function* () {
           // Git requires force for submodules; recursive checks above cannot make removal atomic.
           force: submodules.force,
           execute: git.execute,
-          run: (args) => cleanupGit(project.workspaceRoot, [...args], "git worktree remove"),
+          run: (args, cwd) => cleanupGit(cwd, [...args], "git worktree remove"),
         });
         entries.push({ ...entry, outcome: "removed", reason: sentence(removalReason), bytes });
         yield* gitManager.invalidateStatus(project.workspaceRoot);
