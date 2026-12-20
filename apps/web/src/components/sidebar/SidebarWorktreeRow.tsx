@@ -1,7 +1,10 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import type { ContextMenuSource } from "@t3tools/contracts";
+import { T, useGT, Var } from "gt-react";
 import { ChevronDownIcon, GitBranchIcon, SquarePenIcon } from "lucide-react";
 import { memo } from "react";
 
+import { contextMenuSourceOf } from "../../contextMenuSource";
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { PULL_REQUEST_STATE_PRESENTATION } from "../pullRequest/pullRequestIcons";
@@ -20,13 +23,23 @@ function worktreeLabel(node: WorktreeNode) {
   return node.checkoutLabel === null ? name : `${name} · ${node.checkoutLabel}`;
 }
 
-function describeBaseDrift(node: WorktreeNode) {
-  const base = node.baseBranch ?? "its base";
-  const parts = [
-    node.behindBase ? `${node.behindBase} behind ${base}, which has newer commits` : null,
-    node.aheadOfBase ? `${node.aheadOfBase} ahead of ${base}` : null,
-  ].flatMap((part) => (part === null ? [] : [part]));
-  return parts.join(", ");
+/** One line per direction the worktree drifted from its base. */
+function describeBaseDrift(node: WorktreeNode, gt: ReturnType<typeof useGT>) {
+  const base = node.baseBranch;
+  const behind = node.behindBase ?? 0;
+  const ahead = node.aheadOfBase ?? 0;
+  return [
+    behind === 0
+      ? null
+      : base === null
+        ? gt`${{ count: behind }} behind its base, which has newer commits`
+        : gt`${{ count: behind }} behind ${{ base }}, which has newer commits`,
+    ahead === 0
+      ? null
+      : base === null
+        ? gt`${{ count: ahead }} ahead of its base`
+        : gt`${{ count: ahead }} ahead of ${{ base }}`,
+  ].flatMap((line) => (line === null ? [] : [line]));
 }
 
 /** A worktree in the sidebar tree: its branch, how far it drifted, and its chats below. */
@@ -39,20 +52,29 @@ export const SidebarWorktreeRow = memo(function SidebarWorktreeRow(props: {
   hiddenThreads: readonly EnvironmentThreadShell[];
   onToggle: (node: WorktreeNode) => void;
   onNewThread: (node: WorktreeNode) => void;
-  onContextMenu: (node: WorktreeNode, position: { x: number; y: number }) => void;
+  onContextMenu: (
+    node: WorktreeNode,
+    position: { x: number; y: number },
+    source: ContextMenuSource,
+  ) => void;
 }) {
   const { node, collapsed, hiddenThreads } = props;
+  const gt = useGT();
   const rowId = sidebarWorktreeRowId(node.key);
   const label = worktreeLabel(node);
   // Drift against the base stops mattering once the work landed.
-  const drift = node.mergedInto === null ? describeBaseDrift(node) : "";
+  const drift = node.mergedInto === null ? describeBaseDrift(node, gt) : [];
   return (
     <li
       data-testid="sidebar-worktree-row"
       className="group/worktree-row relative flex h-7 list-none items-center rounded-(--control-radius) pe-1 hover:bg-sidebar-row-hover"
       onContextMenu={(event) => {
         event.preventDefault();
-        props.onContextMenu(node, { x: event.clientX, y: event.clientY });
+        props.onContextMenu(
+          node,
+          { x: event.clientX, y: event.clientY },
+          contextMenuSourceOf(event),
+        );
       }}
     >
       <Tooltip>
@@ -88,18 +110,22 @@ export const SidebarWorktreeRow = memo(function SidebarWorktreeRow(props: {
             />
           )}
           <span className="min-w-0 flex-1 truncate text-sm text-sidebar-foreground/80">
-            {props.isDeleting ? `Deleting ${label}…` : label}
+            {props.isDeleting ? gt`Deleting ${{ label }}…` : label}
           </span>
         </TooltipTrigger>
         <TooltipPopup>
           {node.mergedInto === null ? null : (
-            <span className="block">Merged into {node.mergedInto}. Safe to delete.</span>
+            <span className="block">
+              <T>
+                Merged into <Var>{node.mergedInto}</Var>. Safe to delete.
+              </T>
+            </span>
           )}
           {node.path}
         </TooltipPopup>
       </Tooltip>
       <span className="flex shrink-0 items-center gap-1.5 ps-1.5">
-        {drift === "" ? null : (
+        {drift.length === 0 ? null : (
           <Tooltip>
             <TooltipTrigger
               render={
@@ -109,7 +135,13 @@ export const SidebarWorktreeRow = memo(function SidebarWorktreeRow(props: {
               {node.aheadOfBase ? <span>↑{node.aheadOfBase}</span> : null}
               {node.behindBase ? <span className="text-warning">↓{node.behindBase}</span> : null}
             </TooltipTrigger>
-            <TooltipPopup>{drift}</TooltipPopup>
+            <TooltipPopup>
+              {drift.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+            </TooltipPopup>
           </Tooltip>
         )}
         {collapsed ? <SidebarFolderStatusDot threads={hiddenThreads} /> : null}
@@ -123,7 +155,7 @@ export const SidebarWorktreeRow = memo(function SidebarWorktreeRow(props: {
             data-sidebar-action-for={rowId}
             size="icon-xs"
             variant="ghost-muted"
-            aria-label={`New thread in ${label}`}
+            aria-label={gt`New thread in ${{ label }}`}
             onClick={() => props.onNewThread(node)}
           >
             <SquarePenIcon aria-hidden />

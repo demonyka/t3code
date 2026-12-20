@@ -1,5 +1,6 @@
 import type { EnvironmentId } from "@t3tools/contracts";
 import { sanitizeNewRefName } from "@t3tools/shared/git";
+import { T, useGT, Var } from "gt-react";
 import { useEffect, useId, useState } from "react";
 import { create } from "zustand";
 
@@ -39,16 +40,20 @@ type Pending = NewWorktreeRequest & {
   readonly resolve: (choice: NewWorktreeChoice | null) => void;
 };
 
-function describeExistingBranch(branch: string, target: ExistingBranchTarget) {
+function describeExistingBranch(
+  branch: string,
+  target: ExistingBranchTarget,
+  gt: ReturnType<typeof useGT>,
+) {
   switch (target.kind) {
     case "branch":
-      return `Branch ${branch} already exists.`;
+      return gt`Branch ${{ branch }} already exists.`;
     case "remote":
-      return `Branch ${branch} already exists as ${target.remoteRef}.`;
+      return gt`Branch ${{ branch }} already exists as ${{ remoteRef: target.remoteRef }}.`;
     case "worktree":
-      return `Branch ${branch} is already open in a worktree.`;
+      return gt`Branch ${{ branch }} is already open in a worktree.`;
     case "project-folder":
-      return `Branch ${branch} is checked out in the project folder.`;
+      return gt`Branch ${{ branch }} is checked out in the project folder.`;
   }
 }
 
@@ -77,9 +82,10 @@ export function NewWorktreeDialogHost() {
 
 function NewWorktreeDialog({ pending }: { pending: Pending }) {
   const id = useId();
+  const gt = useGT();
   const readRefs = useAtomCommand(vcsEnvironment.readRefs, { reportFailure: false });
   const [value, setValue] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [isInvalidName, setIsInvalidName] = useState(false);
   const [existing, setExisting] = useState<ExistingBranchTarget | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const branch = sanitizeNewRefName(value);
@@ -94,7 +100,7 @@ function NewWorktreeDialog({ pending }: { pending: Pending }) {
       return;
     }
     if (!isValidNewBranchName(branch)) {
-      setError("Git does not allow this name.");
+      setIsInvalidName(true);
       return;
     }
     setIsChecking(true);
@@ -138,50 +144,65 @@ function NewWorktreeDialog({ pending }: { pending: Pending }) {
           }}
         >
           <DialogHeader>
-            <DialogTitle>New worktree</DialogTitle>
+            <DialogTitle>
+              <T>New worktree</T>
+            </DialogTitle>
             <DialogDescription>
-              {pending.baseBranch === null
-                ? "Starts from the project's default branch."
-                : `Starts from ${pending.baseBranch}.`}{" "}
-              It is created when you send the first message.
+              {pending.baseBranch === null ? (
+                <T>
+                  Starts from the project's default branch. It is created when you send the first
+                  message.
+                </T>
+              ) : (
+                <T>
+                  Starts from <Var>{pending.baseBranch}</Var>. It is created when you send the first
+                  message.
+                </T>
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogPanel>
             <div className="flex flex-col gap-2">
-              <Label htmlFor={id}>Branch and worktree name</Label>
+              <Label htmlFor={id}>
+                <T>Branch and worktree name</T>
+              </Label>
               <Input
                 id={id}
                 autoFocus
                 value={value}
-                placeholder="Leave empty to name it from the first message"
-                aria-invalid={error !== null || undefined}
+                placeholder={gt`Leave empty to name it from the first message`}
+                aria-invalid={isInvalidName || undefined}
                 onChange={(event) => {
                   setValue(event.target.value);
-                  setError(null);
+                  setIsInvalidName(false);
                   setExisting(null);
                 }}
               />
-              {error === null ? null : (
-                <p className="text-xs text-destructive-foreground">{error}</p>
-              )}
+              {isInvalidName ? (
+                <p className="text-xs text-destructive-foreground">
+                  <T>Git does not allow this name.</T>
+                </p>
+              ) : null}
               {existing === null ? null : (
                 <p className="text-xs text-muted-foreground">
-                  {describeExistingBranch(branch, existing)}
+                  {describeExistingBranch(branch, existing, gt)}
                 </p>
               )}
             </div>
           </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => finish(null)}>
-              Cancel
+              <T>Cancel</T>
             </Button>
             <Button type="submit" disabled={isChecking}>
               {isChecking ? <Spinner size="sm" /> : null}
-              {existing === null
-                ? "Continue"
-                : opensExistingCheckout
-                  ? "New chat there"
-                  : "Open in a worktree"}
+              {existing === null ? (
+                <T>Continue</T>
+              ) : opensExistingCheckout ? (
+                <T>New chat there</T>
+              ) : (
+                <T>Open in a worktree</T>
+              )}
             </Button>
           </DialogFooter>
         </form>
