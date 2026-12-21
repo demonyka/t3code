@@ -3692,7 +3692,13 @@ export const validateWindowsPackagedPayload = Effect.fn(
     }
   }
 
-  const fileCount = yield* countPayloadFiles(packagedAppDir);
+  // A build on Windows itself also ships prepared server bytecode: one small file per module,
+  // which a cross-build cannot produce and the loose-file budget was never sized for.
+  const preparedCacheDir = path.join(packagedAppDir, "resources", "server-compile-cache");
+  const preparedCacheFiles = (yield* fs.exists(preparedCacheDir))
+    ? yield* countPayloadFiles(preparedCacheDir)
+    : 0;
+  const fileCount = (yield* countPayloadFiles(packagedAppDir)) - preparedCacheFiles;
   if (fileCount > fileLimit) {
     return yield* new WindowsPackagedPayloadValidationError({
       reason: "file-limit-exceeded",
