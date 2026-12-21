@@ -3,6 +3,7 @@ import { DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, SPEECH_MAX_OPTIONS_BYTES } from "
 
 import {
   chooseSetupSpeechModel,
+  chooseSetupSpeechModels,
   recommendSpeechModels,
   decodeSpeechPcmRequest,
   encodeSpeechPcm16,
@@ -152,6 +153,86 @@ describe("chooseSetupSpeechModel", () => {
       benchmarkTier: "accelerated",
     });
     expect(choice && { id: choice.model.id, language: choice.language }).toEqual(expected);
+  });
+});
+
+describe("chooseSetupSpeechModels", () => {
+  const model = (
+    id: string,
+    languages: string[],
+    errorPercent: number,
+    accelerated: number,
+    cpu: number,
+  ) => ({
+    id,
+    languages,
+    supportsLanguageDetection: languages.length > 2,
+    benchmark: {
+      accuracy: Object.fromEntries(languages.map((language) => [language, { errorPercent }])),
+      secondsPer30s: { accelerated, cpu },
+    },
+  });
+  const catalog = [
+    model("org/parakeet-en", ["en"], 4, 1, 2),
+    model("org/gigaam-ru", ["ru"], 5.5, 1, 2),
+    model("org/whisper-small-gguf", ["en", "ru", "de"], 11.9, 2.6, 5.1),
+    model("org/whisper-medium-gguf", ["en", "ru", "de"], 7.3, 7.3, 15.6),
+    model("org/whisper-large-v3-turbo-gguf", ["en", "ru", "de"], 5.9, 9.7, 21),
+    model("org/whisper-large-v3-gguf", ["en", "ru", "de"], 5, 15, 30.9),
+    model("org/whisper-small.en-gguf", ["en"], 3, 1, 2),
+    model("org/multi-de", ["en", "de", "fr"], 4, 1, 2),
+  ];
+  const offered = (
+    preferred: readonly string[],
+    benchmarkTier: "accelerated" | "cpu",
+    selectedModelId = "org/parakeet-en",
+  ) =>
+    chooseSetupSpeechModels(catalog, {
+      selectedModelId,
+      intent: "auto",
+      preferred,
+      benchmarkTier,
+    }).map(({ model, kind }) => [model.id, kind]);
+
+  it.each([
+    [
+      "puts the most accurate Whisper within the wait budget ahead of a one-language pick",
+      ["ru", "en"],
+      "accelerated",
+      [
+        ["org/whisper-large-v3-turbo-gguf", "multilingual"],
+        ["org/gigaam-ru", "language"],
+      ],
+    ],
+    [
+      "offers a smaller Whisper on hardware without acceleration",
+      ["ru"],
+      "cpu",
+      [
+        ["org/whisper-small-gguf", "multilingual"],
+        ["org/gigaam-ru", "language"],
+      ],
+    ],
+    [
+      "offers an English speaker one model",
+      ["en"],
+      "accelerated",
+      [["org/parakeet-en", "language"]],
+    ],
+    [
+      "offers a pick that already writes English alone",
+      ["de"],
+      "accelerated",
+      [["org/multi-de", "language"]],
+    ],
+  ] as const)("%s", (_, preferred, tier, expected) => {
+    expect(offered(preferred, tier)).toEqual(expected);
+  });
+
+  it("offers a model somebody selected on purpose alone", () => {
+    expect(offered(["ru"], "accelerated", "org/gigaam-ru")).toEqual([
+      ["org/gigaam-ru", "language"],
+    ]);
   });
 });
 

@@ -2519,6 +2519,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     () => void speechInput.setup.cancelDownload(),
   );
   const startSetupRecording = useStableCallback(() => void speechInput.setup.startRecording());
+  const chooseSpeechModel = useStableCallback((modelId: string) =>
+    speechInput.setup.chooseModel(modelId),
+  );
   // Another draft's recording dims this mic in place, so the footer keeps its width.
   const showMic = speechInput.available || speechDownload || speechInput.busyElsewhere;
   const speechControls =
@@ -5384,6 +5387,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       status={speechInput.status}
                       model={speechInput.setup.model}
                       language={speechInput.setup.language}
+                      options={speechInput.setup.options}
+                      onChooseModel={chooseSpeechModel}
                       downloading={speechInput.setup.downloading}
                       error={speechInput.setup.error}
                       onOpenChange={speechInput.setup.setOpen}

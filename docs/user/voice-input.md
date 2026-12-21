@@ -30,6 +30,8 @@ To hide the microphone and disable the shortcut, open **Settings → Voice**. On
 
 ## Set up a local transcription model
 
+When the fastest model for your language can't write English (GigaAM for Russian, for example), first-time setup asks you to choose between it and Whisper. Whisper is slower, but keeps English terms in English when you mix them into speech in your own language.
+
 The **Model** line downloads the selected model. To pick another, open **Advanced → Models**, filter by language, download a model, and select **Use model** (reuses matching files from Handy or the Hugging Face cache, or link an existing file via **Use existing**—Core ML/ONNX/MLX builds aren't supported).
 
 - **Advanced → Recognition**: Configure GPU/CPU (**Auto** falls back to CPU once on GPU error), idle unload timeout, and **Streaming transcription** (transcribes while you record so the text is ready sooner; turn it off if your machine falls behind).

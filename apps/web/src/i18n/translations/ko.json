@@ -10652,6 +10652,13 @@
   ],
   "19aa6cc6b656c74d": "음성 모델을 한 번 다운로드하세요. 오디오는 받아쓰기 환경에서 받아쓰기됩니다.",
   "bdceb3697e644c61": "마이크를 선택한 다음 말하기 시작하세요.",
+  "34bf500648ba6ee8": "Speech model",
+  "b92ce3c2c0741b36": [
+    "Writes English terms as English, even in the middle of ",
+    ["language"],
+    " speech. Slower."
+  ],
+  "e4740918893451ef": ["Fastest for ", ["language"], ". Spells English terms the way they sound."],
   "e52970218d3268d2": "음성 모델 다운로드 진행률",
   "703685bb1916cc7e": "확인하는 중…",
   "d2f8b0c9d9908aa6": "다운로드를 시작하는 중…",
@@ -10662,6 +10669,7 @@
   "0bd010593ad7eac7": "모델 선택",
   "a749074814609067": "모델 다운로드",
   "49ded0dd78951482": "다운로드하려면 관리자가 필요합니다",
+  "79a6135d2429be59": "Each includes a 1.2 MB silence detector. You can switch models later in Voice settings.",
   "efd1be7cc04dd85d": [
     {
       "i": 1,

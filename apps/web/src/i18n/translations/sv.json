@@ -11264,6 +11264,13 @@
   ],
   "19aa6cc6b656c74d": "Ladda ned en talmodell en gång. Ditt ljud transkriberas i din transkriberingsmiljö.",
   "bdceb3697e644c61": "Välj en mikrofon och börja sedan prata.",
+  "34bf500648ba6ee8": "Speech model",
+  "b92ce3c2c0741b36": [
+    "Writes English terms as English, even in the middle of ",
+    ["language"],
+    " speech. Slower."
+  ],
+  "e4740918893451ef": ["Fastest for ", ["language"], ". Spells English terms the way they sound."],
   "e52970218d3268d2": "Nedladdningsförlopp för talmodell",
   "703685bb1916cc7e": "Verifierar…",
   "d2f8b0c9d9908aa6": "Startar nedladdning…",
@@ -11274,6 +11281,7 @@
   "0bd010593ad7eac7": "Välj en modell",
   "a749074814609067": "Ladda ned modell",
   "49ded0dd78951482": "Kräver en administratör för att laddas ned",
+  "79a6135d2429be59": "Each includes a 1.2 MB silence detector. You can switch models later in Voice settings.",
   "efd1be7cc04dd85d": [
     "Rekommenderas för ",
     {

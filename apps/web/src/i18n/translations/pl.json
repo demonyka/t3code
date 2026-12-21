@@ -12325,6 +12325,13 @@
   ],
   "19aa6cc6b656c74d": "Pobierz model mowy jednorazowo. Twoje audio jest transkrybowane na środowisku transkrypcji.",
   "bdceb3697e644c61": "Wybierz mikrofon i zacznij mówić.",
+  "34bf500648ba6ee8": "Speech model",
+  "b92ce3c2c0741b36": [
+    "Writes English terms as English, even in the middle of ",
+    ["language"],
+    " speech. Slower."
+  ],
+  "e4740918893451ef": ["Fastest for ", ["language"], ". Spells English terms the way they sound."],
   "e52970218d3268d2": "Postęp pobierania modelu mowy",
   "703685bb1916cc7e": "Weryfikowanie…",
   "d2f8b0c9d9908aa6": "Rozpoczynanie pobierania…",
@@ -12335,6 +12342,7 @@
   "0bd010593ad7eac7": "Wybierz model",
   "a749074814609067": "Pobierz model",
   "49ded0dd78951482": "Do pobrania wymagany jest administrator",
+  "79a6135d2429be59": "Each includes a 1.2 MB silence detector. You can switch models later in Voice settings.",
   "efd1be7cc04dd85d": [
     "Zalecany dla ",
     {

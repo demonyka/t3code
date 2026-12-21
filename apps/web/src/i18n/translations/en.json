@@ -11138,6 +11138,13 @@
   ],
   "19aa6cc6b656c74d": "Download a speech model once. Your audio is transcribed on your transcription environment.",
   "bdceb3697e644c61": "Pick a microphone, then start talking.",
+  "34bf500648ba6ee8": "Speech model",
+  "b92ce3c2c0741b36": [
+    "Writes English terms as English, even in the middle of ",
+    ["language"],
+    " speech. Slower."
+  ],
+  "e4740918893451ef": ["Fastest for ", ["language"], ". Spells English terms the way they sound."],
   "e52970218d3268d2": "Speech model download progress",
   "703685bb1916cc7e": "Verifying…",
   "d2f8b0c9d9908aa6": "Starting download…",
@@ -11148,6 +11155,7 @@
   "0bd010593ad7eac7": "Choose a model",
   "a749074814609067": "Download model",
   "49ded0dd78951482": "Needs an admin to download",
+  "79a6135d2429be59": "Each includes a 1.2 MB silence detector. You can switch models later in Voice settings.",
   "efd1be7cc04dd85d": [
     "Recommended for ",
     {

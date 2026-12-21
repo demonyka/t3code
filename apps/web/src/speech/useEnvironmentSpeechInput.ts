@@ -24,7 +24,7 @@ import type {
   SpeechBenchmarkTier,
 } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { chooseSetupSpeechModel, encodeSpeechWav } from "@t3tools/shared/speech";
+import { chooseSetupSpeechModels, encodeSpeechWav } from "@t3tools/shared/speech";
 import { useNavigate } from "@tanstack/react-router";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";
@@ -68,11 +68,18 @@ export const APPLE_SPEECH_LABEL = "Apple Speech";
 
 const NULL_PRESENTATION_ATOM = Atom.make<BaseEnvironmentPresentation | null>(null);
 
+export type SetupSpeechModelOption = {
+  readonly kind: "language" | "multilingual";
+  readonly model: EnvironmentSpeechModel;
+};
+
 const INITIAL_SETUP = {
   open: false,
   step: 0,
   model: null as EnvironmentSpeechModel | null,
   language: null as string | null,
+  /** Offered when setup has more than one model to choose from; `model` is the chosen one. */
+  options: [] as ReadonlyArray<SetupSpeechModelOption>,
   downloading: false,
   /** The download runs without the dialog and reports its progress beside the mic. */
   inline: false,
@@ -570,19 +577,28 @@ export function useEnvironmentSpeechInput(input: HookInput) {
         getEnvironmentSpeechModels(connection, true),
       ).catch(() => null);
       if (request !== startRequestRef.current) return;
-      const choice = chooseSetupSpeechModel(catalog?.models ?? [], {
+      const choices = chooseSetupSpeechModels(catalog?.models ?? [], {
         selectedModelId,
         intent: getClientSettings().speechLanguage,
         preferred: preferredSpeechLanguages(),
         benchmarkTier,
       });
+      const choice = choices[0];
+      // No model to download, or more than one, is a choice to make, which needs the dialog.
+      const needsDialog = choices.length !== 1;
       setSetup((current) => ({
         ...current,
-        // Without a model to download there is a choice to make, which needs the dialog.
-        open: current.open || !choice,
-        inline: current.inline && choice !== null,
+        open: current.open || needsDialog,
+        inline: current.inline && !needsDialog,
         model: choice ? { ...choice.model, recommended: choice.recommended } : null,
         language: choice?.language ?? null,
+        options:
+          choices.length > 1
+            ? choices.map(({ kind, model, recommended }) => ({
+                kind,
+                model: { ...model, recommended },
+              }))
+            : [],
         catalogFailed: catalog === null,
         error: choice
           ? null
@@ -594,7 +610,7 @@ export function useEnvironmentSpeechInput(input: HookInput) {
               )
             : m(msg("Could not load transcription models. Check the connection and try again.")),
       }));
-      if (inline && choice) await downloadSetupModel(choice.model.id);
+      if (inline && choice && !needsDialog) await downloadSetupModel(choice.model.id);
     },
   );
 
@@ -759,6 +775,13 @@ export function useEnvironmentSpeechInput(input: HookInput) {
                 ++startRequestRef.current,
               )
           : null,
+      chooseModel: (modelId: string) =>
+        setSetup((current) => {
+          const option = current.options.find(({ model }) => model.id === modelId);
+          return option && !current.downloading
+            ? { ...current, model: option.model, error: null }
+            : current;
+        }),
       download: downloadSetupModel,
       cancelDownload: cancelSetupDownload,
       startRecording: async () => {

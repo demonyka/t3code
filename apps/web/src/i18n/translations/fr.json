@@ -11376,6 +11376,13 @@
   ],
   "19aa6cc6b656c74d": "Téléchargez un modèle vocal une seule fois. Votre audio est transcrit sur votre environnement de transcription.",
   "bdceb3697e644c61": "Choisissez un micro, puis commencez à parler.",
+  "34bf500648ba6ee8": "Speech model",
+  "b92ce3c2c0741b36": [
+    "Writes English terms as English, even in the middle of ",
+    ["language"],
+    " speech. Slower."
+  ],
+  "e4740918893451ef": ["Fastest for ", ["language"], ". Spells English terms the way they sound."],
   "e52970218d3268d2": "Progression du téléchargement du modèle vocal",
   "703685bb1916cc7e": "Vérification…",
   "d2f8b0c9d9908aa6": "Démarrage du téléchargement…",
@@ -11386,6 +11393,7 @@
   "0bd010593ad7eac7": "Choisir un modèle",
   "a749074814609067": "Télécharger le modèle",
   "49ded0dd78951482": "Téléchargement réservé à un administrateur",
+  "79a6135d2429be59": "Each includes a 1.2 MB silence detector. You can switch models later in Voice settings.",
   "efd1be7cc04dd85d": [
     "Recommandé pour ",
     {

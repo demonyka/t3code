@@ -11438,6 +11438,13 @@
   ],
   "19aa6cc6b656c74d": "Lade einmalig ein Sprachmodell herunter. Dein Audio wird in deiner Transkriptionsumgebung transkribiert.",
   "bdceb3697e644c61": "Wähle ein Mikrofon und fang an zu sprechen.",
+  "e4740918893451ef": ["Fastest for ", ["language"], ". Spells English terms the way they sound."],
+  "b92ce3c2c0741b36": [
+    "Writes English terms as English, even in the middle of ",
+    ["language"],
+    " speech. Slower."
+  ],
+  "34bf500648ba6ee8": "Speech model",
   "e52970218d3268d2": "Downloadfortschritt des Sprachmodells",
   "703685bb1916cc7e": "Wird überprüft…",
   "d2f8b0c9d9908aa6": "Download wird gestartet…",
@@ -11448,6 +11455,7 @@
   "0bd010593ad7eac7": "Modell wählen",
   "a749074814609067": "Modell herunterladen",
   "49ded0dd78951482": "Download erfordert einen Admin",
+  "79a6135d2429be59": "Each includes a 1.2 MB silence detector. You can switch models later in Voice settings.",
   "efd1be7cc04dd85d": [
     "Empfohlen für ",
     {

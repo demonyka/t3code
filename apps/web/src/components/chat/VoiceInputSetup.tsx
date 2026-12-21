@@ -26,9 +26,12 @@ import { useEnvironmentLabel } from "../../state/environments";
 import { AuthSettingsWriteScope } from "@t3tools/contracts";
 import { speechModelDownloadPercent } from "@t3tools/shared/speech";
 import { useEnvironmentScope } from "../../state/session";
+import type { SetupSpeechModelOption } from "../../speech/useEnvironmentSpeechInput";
 import { languageLabel } from "../settings/SpeechLanguageSelect";
+import { ModelBenchmarks } from "../settings/SpeechModelComparison";
 import { Button } from "../ui/button";
 import { Dialog } from "../ui/dialog";
+import { Radio, RadioGroup } from "../ui/radio-group";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { WizardFooter, WizardHeader, WizardPanel, WizardPopup } from "../ui/wizard";
 
@@ -40,6 +43,9 @@ export const VoiceInputSetup = memo(function VoiceInputSetup(props: {
   model: EnvironmentSpeechModel | null;
   /** The language the offered model was chosen for. */
   language: string | null;
+  /** More than one model to choose from; `model` is the chosen one. */
+  options?: ReadonlyArray<SetupSpeechModelOption> | undefined;
+  onChooseModel?: ((modelId: string) => void) | undefined;
   downloading: boolean;
   error: string | null;
   onOpenChange(open: boolean): void;
@@ -98,6 +104,12 @@ export const VoiceInputSetup = memo(function VoiceInputSetup(props: {
     model?.downloaded === undefined
       ? null
       : speechModelDownloadPercent(model.downloaded, model.size);
+  // Once a download runs the choice is made, and its card shows the progress.
+  const options =
+    model && languageName && !props.downloading && (props.options?.length ?? 0) > 1
+      ? props.options!
+      : null;
+  const megabytes = (size: number) => gt`${{ size: Math.round(size / 1024 / 1024) }} MB`;
   const openSettings = (hash: string) => {
     props.onOpenChange(false);
     void navigate({ to: "/settings/voice", hash });
@@ -119,12 +131,51 @@ export const VoiceInputSetup = memo(function VoiceInputSetup(props: {
         <WizardPanel>
           {props.step === 0 ? (
             <section className="space-y-3 text-sm">
-              {model ? (
+              {model && options ? (
+                <>
+                  <RadioGroup
+                    aria-label={gt`Speech model`}
+                    value={model.id}
+                    onValueChange={(value) => props.onChooseModel?.(String(value))}
+                  >
+                    {options.map((option) => (
+                      <label
+                        key={option.model.id}
+                        className="flex cursor-pointer items-start gap-3 rounded-lg border border-border/70 bg-card/60 p-3 transition-colors has-data-checked:border-primary/60 has-data-checked:bg-primary/5"
+                      >
+                        <span className="flex h-5 items-center">
+                          <Radio value={option.model.id} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium">{option.model.name}</span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {option.kind === "multilingual"
+                              ? gt`Writes English terms as English, even in the middle of ${{ language: languageName }} speech. Slower.`
+                              : gt`Fastest for ${{ language: languageName }}. Spells English terms the way they sound.`}
+                          </span>
+                          <ModelBenchmarks
+                            model={option.model}
+                            languages={props.language ? [props.language] : []}
+                            tier={status?.benchmarkTier}
+                            facts={[megabytes(option.model.size)]}
+                          />
+                        </span>
+                      </label>
+                    ))}
+                  </RadioGroup>
+                  <p className="text-xs text-muted-foreground">
+                    <T>
+                      Each includes a 1.2 MB silence detector. You can switch models later in Voice
+                      settings.
+                    </T>
+                  </p>
+                </>
+              ) : model ? (
                 <div className="space-y-3 rounded-lg border border-border/70 bg-card/60 p-3">
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="min-w-0 truncate font-medium">{model.name}</h3>
                     <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                      {gt`${{ size: Math.round(model.size / 1024 / 1024) }} MB`}
+                      {megabytes(model.size)}
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">

@@ -176,6 +176,75 @@ export function chooseSetupSpeechModel<
   return undefined;
 }
 
+type SetupSpeechModel = RecommendationModel & { readonly supportsLanguageDetection: boolean };
+
+/**
+ * The Whisper to offer beside a pick that knows one language: the most accurate one that answers
+ * within the Accurate budget on this hardware, else the quickest. Whisper writes the English terms
+ * in a sentence of another language as English, which a one-language model spells by ear.
+ */
+function chooseWhisperSpeechModel<Model extends SetupSpeechModel>(
+  models: readonly Model[],
+  language: string,
+  tier: SpeechBenchmarkTier | undefined,
+): Model | undefined {
+  const measured = models.flatMap((model) => {
+    const error = model.benchmark?.accuracy[language]?.errorPercent;
+    const wait = model.benchmark?.secondsPer30s[tier ?? "cpu"];
+    return /(?:^|\/)whisper-/i.test(model.id) &&
+      model.supportsLanguageDetection &&
+      model.languages.includes(language) &&
+      model.languages.includes("en") &&
+      error !== undefined &&
+      Number.isFinite(error) &&
+      wait != null &&
+      Number.isFinite(wait)
+      ? [{ model, error, wait }]
+      : [];
+  });
+  const inBudget = measured.filter(
+    ({ wait }) => wait <= recommendationPolicy.accurateMaxWaitSeconds,
+  );
+  return (inBudget.length ? inBudget : measured).reduce<(typeof measured)[number] | undefined>(
+    (best, item) =>
+      best === undefined || (inBudget.length ? item.error < best.error : item.wait < best.wait)
+        ? item
+        : best,
+    undefined,
+  )?.model;
+}
+
+/**
+ * Everything first-run setup offers, the default first. A pick that cannot write English gets a
+ * Whisper ahead of it; a model somebody selected on purpose is offered alone.
+ */
+export function chooseSetupSpeechModels<Model extends SetupSpeechModel>(
+  models: readonly Model[],
+  input: Parameters<typeof chooseSetupSpeechModel<Model>>[1],
+) {
+  const choice = chooseSetupSpeechModel(models, input);
+  if (!choice) return [];
+  const pick = { ...choice, kind: "language" as const };
+  if (
+    choice.language === null ||
+    choice.model.id === input.selectedModelId ||
+    choice.model.languages.includes("en")
+  )
+    return [pick];
+  const whisper = chooseWhisperSpeechModel(models, choice.language, input.benchmarkTier);
+  return whisper === undefined || whisper.id === choice.model.id
+    ? [pick]
+    : [
+        {
+          model: whisper,
+          language: choice.language,
+          recommended: false,
+          kind: "multilingual" as const,
+        },
+        pick,
+      ];
+}
+
 const vocabularyKey = (value: string) => value.trim().normalize("NFC").toLocaleLowerCase();
 
 /**

@@ -10433,6 +10433,13 @@
   "f65628d38ac7f74e": ["只需下载一次语音模型。你的音频将在 ", ["destination"], " 上转写。"],
   "19aa6cc6b656c74d": "只需下载一次语音模型。你的音频将在你的转写环境中转写。",
   "bdceb3697e644c61": "选择麦克风后即可开始说话。",
+  "34bf500648ba6ee8": "Speech model",
+  "b92ce3c2c0741b36": [
+    "Writes English terms as English, even in the middle of ",
+    ["language"],
+    " speech. Slower."
+  ],
+  "e4740918893451ef": ["Fastest for ", ["language"], ". Spells English terms the way they sound."],
   "e52970218d3268d2": "语音模型下载进度",
   "703685bb1916cc7e": "正在验证…",
   "d2f8b0c9d9908aa6": "正在开始下载…",
@@ -10443,6 +10450,7 @@
   "0bd010593ad7eac7": "选择模型",
   "a749074814609067": "下载模型",
   "49ded0dd78951482": "需要管理员下载",
+  "79a6135d2429be59": "Each includes a 1.2 MB silence detector. You can switch models later in Voice settings.",
   "efd1be7cc04dd85d": [
     "推荐用于 ",
     {

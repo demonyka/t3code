@@ -511,6 +511,39 @@ function catalogModel(
   };
 }
 
+it("lets a Russian speaker choose between Whisper and the one-language pick", async () => {
+  setup({ destination: "env-a" });
+  mocks.settings = { speechLanguage: "auto" };
+  mocks.statusTier = "accelerated";
+  using _languages = vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru-RU", "en-US"]);
+  using _bridge = stubGlobal("desktopBridge", undefined);
+  const englishDefault = "handy-computer/parakeet-unified-en-0.6b-gguf";
+  const russian = "handy-computer/gigaam-v3-e2e-ctc-gguf";
+  const whisper = "handy-computer/whisper-large-v3-turbo-gguf";
+  mocks.modelState = "missing-model";
+  mocks.statusModelId = englishDefault;
+  mocks.models = [
+    { ...catalogModel(englishDefault, ["en"], true), active: true },
+    catalogModel(russian, ["ru"], false, 5),
+    catalogModel(whisper, ["en", "ru", "de"], false, 6),
+  ];
+  mocks.download.mockResolvedValue(undefined);
+  await using _screen = await render(<Probe />);
+  await act(() => mocks.voice.start());
+  expect(mocks.voice.setup.open).toBe(true);
+  expect(mocks.voice.setup.options.map(({ kind, model }) => [kind, model.id])).toEqual([
+    ["multilingual", whisper],
+    ["language", russian],
+  ]);
+  expect(mocks.voice.setup.model?.id).toBe(whisper);
+  expect(mocks.download).not.toHaveBeenCalled();
+
+  await act(() => mocks.voice.setup.chooseModel(russian));
+  expect(mocks.voice.setup.model?.id).toBe(russian);
+  await act(() => mocks.voice.setup.download());
+  expect(mocks.download).toHaveBeenCalledExactlyOnceWith(russian);
+});
+
 it.each([["the browser prefers German", ["de-DE"], undefined, "auto", "accelerated"]])(
   "offers and downloads a German-capable model when %s",
   async (_, languages, bridge, speechLanguage, tier) => {
